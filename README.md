@@ -43,7 +43,7 @@ You need: a Windows, Linux or macOS computer with [platform-tools](https://devel
 4. **Go straight to TWRP.** Hold *Volume Down + Power* until the screen goes black, then at once *Volume Up + Power*.
 5. **Format data.** *Wipe > Format Data*, type `yes`. Then *Reboot > Recovery*.
 6. **Put the image back together** (the release splits it because of GitHub's 2 GB limit):
-   - Windows: `copy /b system.img.xz.001+system.img.xz.002+system.img.xz.003 system.img.xz`
+   - Windows: `copy /b system.img.xz.001+system.img.xz.002 system.img.xz`
    - Linux, macOS: `cat system.img.xz.0* > system.img.xz`
 
    Unpack `system.img.xz` and `vendor.img.xz` with 7-Zip or `xz -d`.

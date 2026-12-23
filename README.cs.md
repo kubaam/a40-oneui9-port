@@ -43,7 +43,7 @@ Potřebuješ počítač s [platform-tools](https://developer.android.com/tools/r
 4. **Hned do TWRP.** Drž *Hlasitost dolů + Zapínání*, dokud nezhasne displej, a okamžitě pak *Hlasitost nahoru + Zapínání*.
 5. **Naformátuj data.** *Wipe > Format Data*, napiš `yes`. Pak *Reboot > Recovery*.
 6. **Slož obraz systému** (kvůli limitu GitHubu 2 GB je rozdělený):
-   - Windows: `copy /b system.img.xz.001+system.img.xz.002+system.img.xz.003 system.img.xz`
+   - Windows: `copy /b system.img.xz.001+system.img.xz.002 system.img.xz`
    - Linux, macOS: `cat system.img.xz.0* > system.img.xz`
 
    `system.img.xz` a `vendor.img.xz` rozbal v 7-Zipu nebo přes `xz -d`.

@@ -1,0 +1,63 @@
+# One UI 9 (Android 17) pro Galaxy A40 (SM-A405FN)
+
+[English](README.md)
+
+Neoficiální port. Systém: One UI 9 ze S26 FE přes [port pro Galaxy A50](https://github.com/shumway66/a50-oneui9-port). Kernel a ovladače: [LineageOS 24 pro A40](https://github.com/Exynos7885-aosp/ota/releases). Hotové obrazy už mají všechny opravy v sobě, složka `patches/` ukazuje, jak vznikly.
+
+## Nejdřív si přečti
+
+- **Instalace smaže celý telefon.** Odemčení bootloaderu navíc natrvalo spálí Knox. Samsung Pay a Zabezpečená složka už nikdy nepůjdou a některé další samsungí nebo bankovní aplikace se můžou odmítnout spustit.
+- Jen pro **SM-A405FN**. Vyvinuto a vyzkoušeno na jednom telefonu.
+- SELinux je zapnutý, ale systémové části a ovladače mají zatím volnější pravidla. Neber to jako bezpečný telefon na bankovnictví.
+- Instalační skript proběhl na zkušebním telefonu přes stávající systém, se zachováním dat. Čistá instalace s úvodním průvodcem zatím vyzkoušená není.
+- Bez záruky. Měj po ruce originální firmware a Odin.
+
+## Co funguje
+
+Ověřeno na jednom SM-A405FN přesně s tímhle obrazem systému:
+
+| Funkce | Stav |
+|---|---|
+| Start, restart, plocha a zamykací obrazovka | Funguje |
+| Samsung fotoaparát: zadní, přední a širokoúhlé fotky, video 1080p30 se zvukem | Funguje. Fotí po jednom snímku, noční skládání více snímků je vypnuté, protože se při testech zasekávalo |
+| Wi-Fi, internet | Funguje |
+| Bluetooth | Zapne se, párování nezkoušeno |
+| NFC | Zapne se, čtení štítků ani placení nezkoušeno |
+| Otisk prstu | Služba čidla běží, přidání otisku nezkoušeno |
+| Reproduktor, sluchátko, mikrofony | Systém je vidí, video nahrává zvuk. Poslechem neposouzeno |
+| Vibrace | Ovladač je přijme, v ruce nevyzkoušeno |
+| Hovory, SMS, mobilní data | **Neověřeno**, bez SIM. Modem běží bez pádů |
+| Přihlášení ke Googlu, Play Integrity | **Neověřeno** |
+| Všech 30 aplikací z nabídky | Otevřou se bez pádu |
+| Nastavení | Všech 23 sekcí, 116 klepnutí, žádný pád |
+
+Výchozí jsou Samsung Zprávy, Internet, Telefon a plocha One UI. V Informacích o telefonu zůstává model `SM-S741B`, protože podle něj Galaxy Store vybírá aplikace pro One UI 9. Telefon se jmenuje Galaxy A40.
+
+## Instalace
+
+Potřebuješ počítač s [platform-tools](https://developer.android.com/tools/releases/platform-tools), datový kabel a aspoň 60 % baterie. Na Windows ještě ovladač Samsung USB a Odin.
+
+1. **Zálohuj** si z telefonu všechno, co chceš zachovat.
+2. **Odemkni bootloader.** Nastavení > Informace o telefonu > Informace o softwaru, klepni 7× na *Číslo sestavení*. V Možnostech pro vývojáře zapni *Odemknutí OEM*. Vypni telefon, drž *Hlasitost nahoru + dolů* a připoj kabel, pak dlouze stiskni *Hlasitost nahoru* a potvrď. Telefon se smaže. Jednou ho spusť a připoj k internetu, jinak může TWRP odmítnout.
+3. **Nahraj TWRP.** Znovu do download režimu, jednou stiskni *Hlasitost nahoru*. V Odinu dej `AP_TWRP_A40.tar` do *AP*, vypni *Auto Reboot* a dej *Start*.
+4. **Hned do TWRP.** Drž *Hlasitost dolů + Zapínání*, dokud nezhasne displej, a okamžitě pak *Hlasitost nahoru + Zapínání*.
+5. **Naformátuj data.** *Wipe > Format Data*, napiš `yes`. Pak *Reboot > Recovery*.
+6. **Slož obraz systému** (kvůli limitu GitHubu 2 GB je rozdělený):
+   - Windows: `copy /b system.img.xz.001+system.img.xz.002+system.img.xz.003 system.img.xz`
+   - Linux, macOS: `cat system.img.xz.0* > system.img.xz`
+
+   `system.img.xz` a `vendor.img.xz` rozbal v 7-Zipu nebo přes `xz -d`.
+7. **Zkopíruj a nainstaluj:**
+   ```
+   adb shell mkdir -p /data/a40
+   adb push system.img vendor.img boot.img dtb.img dtbo.img SHA256SUMS install.sh /data/a40/
+   adb shell sh /data/a40/install.sh
+   ```
+   Pokračuj, jen když je poslední řádek `DONE`. Skript všechno zpětně přečte: na zkušebním telefonu se při jednom zápisu potichu ztratilo 24 MB a tahle kontrola to odhalila.
+8. `adb shell rm -r /data/a40` a `adb reboot`. První start trvá několik minut.
+
+**Root:** KernelSU je přímo v kernelu a jeho aplikace je předinstalovaná. ADB je zapnuté, každý počítač se musí povolit na displeji.
+
+**Telefon se pořád vrací do TWRP?** Zopakuj krok 7. Když to nepomůže, nahraj Odinem originální firmware.
+
+Co přesně bylo rozbité a proč, je v tabulce [v anglickém návodu](README.md#what-was-fixed-and-why). Zdrojové kódy kernelu a poděkování tamtéž.

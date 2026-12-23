@@ -1,0 +1,83 @@
+# One UI 9 (Android 17) for the Galaxy A40 (SM-A405FN)
+
+[Česky](README.cs.md)
+
+Unofficial port. System: One UI 9 from the S26 FE by way of the [Galaxy A50 port](https://github.com/shumway66/a50-oneui9-port). Kernel and vendor: [LineageOS 24 for the A40](https://github.com/Exynos7885-aosp/ota/releases). Everything below is already patched in the released images; the `patches/` folder shows how.
+
+## Read this first
+
+- **Installing erases the phone.** Unlocking the bootloader also trips Knox for good. Samsung Pay and Secure Folder will not work again, and other Samsung or banking apps may refuse to run.
+- Only for **SM-A405FN**. Developed and tested on one phone.
+- SELinux is enforcing, but system and vendor domains are still permissive. Do not treat this as a secure phone for banking.
+- The installer was run on the test phone over an existing install, keeping its data. A clean install with the setup wizard has not been tried yet.
+- No warranty. Have the stock firmware and Odin ready.
+
+## What works
+
+Checked on one SM-A405FN with this exact system image:
+
+| Feature | State |
+|---|---|
+| Boot, reboot, home and lock screen | Works |
+| Samsung Camera: rear, front, ultrawide photos, 1080p30 video with sound | Works. Photos are single frame, the night-shot merging is off because it hung during testing |
+| Wi-Fi, internet | Works |
+| Bluetooth | Turns on, pairing not tested |
+| NFC | Turns on, no tag or payment tested |
+| Fingerprint | Sensor service runs, enrolling not tested |
+| Speaker, earpiece, microphones | Detected, video records sound. Not judged by ear |
+| Vibration | The driver accepts it, not felt by a person |
+| Calls, SMS, mobile data | **Not tested**, no SIM. The modem runs without crashing |
+| Google sign-in, Play Integrity | **Not tested** |
+| All 30 launcher apps | Open without a crash |
+| Settings | All 23 sections, 116 taps, no crash |
+
+Samsung Messages, Internet, Phone and One UI Home are the defaults. About phone still shows model `SM-S741B`, because the Galaxy Store picks One UI 9 apps by it. The phone's name is Galaxy A40.
+
+## Install
+
+You need: a Windows, Linux or macOS computer with [platform-tools](https://developer.android.com/tools/releases/platform-tools), a data cable, 60% battery. On Windows also the Samsung USB driver and Odin.
+
+1. **Back up** everything you need from the phone.
+2. **Unlock the bootloader.** Settings > About phone > Software information, tap *Build number* 7 times. In Developer options turn on *OEM unlocking*. Power off, hold *Volume Up + Volume Down* and plug in the cable, then long-press *Volume Up* and confirm. The phone is erased. Start it once and connect it to the internet, or TWRP may be refused.
+3. **Flash TWRP.** Enter download mode again, press *Volume Up* once. In Odin put `AP_TWRP_A40.tar` in *AP*, turn off *Auto Reboot* and press *Start*.
+4. **Go straight to TWRP.** Hold *Volume Down + Power* until the screen goes black, then at once *Volume Up + Power*.
+5. **Format data.** *Wipe > Format Data*, type `yes`. Then *Reboot > Recovery*.
+6. **Put the image back together** (the release splits it because of GitHub's 2 GB limit):
+   - Windows: `copy /b system.img.xz.001+system.img.xz.002+system.img.xz.003 system.img.xz`
+   - Linux, macOS: `cat system.img.xz.0* > system.img.xz`
+
+   Unpack `system.img.xz` and `vendor.img.xz` with 7-Zip or `xz -d`.
+7. **Copy and install:**
+   ```
+   adb shell mkdir -p /data/a40
+   adb push system.img vendor.img boot.img dtb.img dtbo.img SHA256SUMS install.sh /data/a40/
+   adb shell sh /data/a40/install.sh
+   ```
+   Continue only if the last line is `DONE`. The script reads everything back: on the test phone one write silently lost 24 MB, and this caught it.
+8. `adb shell rm -r /data/a40` and `adb reboot`. The first start takes a few minutes.
+
+**Root:** KernelSU is built into the kernel and its manager is preinstalled. ADB is on, and each computer has to be allowed on the phone.
+
+**Phone keeps returning to TWRP?** Run step 7 again. If that does not help, flash the stock firmware with Odin.
+
+## What was fixed, and why
+
+| Part | Cause | Fix |
+|---|---|---|
+| Samsung Camera | The app asks for four YUV streams, the HAL takes three. Its Samsung mode takes four but freezes the ISP and panics the kernel. The shutter event never arrived. | HAL wrapper, `patches/camera/` |
+| Video | The encoder's capacity check fails on this kernel | `patches/codec/` |
+| Bluetooth, whole phone freezing | Endless wait for a Samsung service the A40 does not have, plus a debug log that deadlocks the Bluetooth thread | `patches/bluetooth/` |
+| Modem | LineageOS ships a stub of `vendor.samsung.hardware.radio` that ignores arguments, even for dialling | Samsung's library from the A50 |
+| Earpiece, call microphone | Samsung reads `audio_policy_configuration_sec.xml`, the A40 only has the name without `_sec` | Copied under the new name |
+| "Device Health Manager keeps stopping" | No frequency tables | `patches/hyper/` |
+| NFC | The feature was never announced | `patches/nfc/` |
+
+`build/` and `tools/` hold the scripts as they were used, with paths from `$WORK` and `$OUT`. They document the work and are not a one-click build.
+
+## Kernel source (GPL-2.0)
+
+`boot.img` comes unmodified from [lineage-24.0-20261013-UNOFFICIAL-a40](https://github.com/Exynos7885-aosp/ota/releases/tag/a40-20261013-211715). Source: [Exynos7885-aosp/kernel_samsung_exynos7885](https://github.com/Exynos7885-aosp/kernel_samsung_exynos7885), branch `lineage-24.0`.
+
+## Credits
+
+shumway66 (A50 port), Exynos7885-aosp (LineageOS, kernel), TeamWin (TWRP), KernelSU. Samsung and Google own their software.

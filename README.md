@@ -68,7 +68,16 @@ Measured on the phone, median of 3 cold starts:
 - Do not force a full compile (`cmd package compile -m speed`) of apps. Most of them started slower afterwards, up to 42 % for Settings. `cmd package compile --reset <package>` undoes it.
 - Samsung's `networkdiagnostic` freezes at every start because it waits for a modem service this phone does not have. Turn it off: `adb shell pm disable-user --user 0 com.samsung.android.networkdiagnostic`.
 - Turning window blur off made no measurable difference.
-- Known limit: about 30 % of the notification shade's frames are late, because of SystemUI's own work on the CPU. Scrolling Settings: 4 %.
+- Known limit: 30 to 38 % of the notification shade's frames are late, because of SystemUI's own work on the CPU. Scrolling Settings: 3 %.
+
+**Fixed after release v6** (tested on the phone, not in the release images yet):
+
+- The compile profiles did not match the patched framework, so ART ignored them and compiled only 190 KB of `services.jar`. With corrected checksums it is 4 MB. `patches/art/`, `build/build7.sh`
+- The CPU now speeds up on touch and app launch. `patches/vendor/`
+- Together, median cold start against v6: Phone 1325 to 853 ms, Settings 880 to 708, My Files 762 to 549, Gallery 559 to 437, Contacts 687 to 532, Clock 179 to 114, Messages 741 to 705, Camera 699 to 691.
+- `ro.config.low_ram=false` gave no measurable gain and left 185 MB less memory available, so it stays `true`.
+- When updating v6 without formatting data, delete `/data/misc/apexdata/com.android.art/dalvik-cache` in TWRP, or the old compiled framework stays in use.
+- Known limit: every start takes about 2 minutes. Knox Guard waits 77 seconds for a security service this phone does not have.
 
 ## What was fixed, and why
 
@@ -81,6 +90,8 @@ Measured on the phone, median of 3 cold starts:
 | Earpiece, call microphone | Samsung reads `audio_policy_configuration_sec.xml`, the A40 only has the name without `_sec` | Copied under the new name |
 | "Device Health Manager keeps stopping" | No frequency tables | `patches/hyper/` |
 | NFC | The feature was never announced | `patches/nfc/` |
+| USB dead after boot | One UI asks for the `sec_charging` mode, the vendor had no rule for it | `patches/vendor/` |
+| Boot animation | It started before its library was mounted and crashed | `patches/vendor/` |
 
 `build/` and `tools/` hold the scripts as they were used, with paths from `$WORK` and `$OUT`. They document the work and are not a one-click build.
 

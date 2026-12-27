@@ -71,3 +71,13 @@ Změřeno na telefonu, medián ze 3 studených startů:
 - Diagnostika Samsungu `networkdiagnostic` zamrzá při každém spuštění, protože čeká na modemovou službu, kterou tenhle telefon nemá. Vypni ji: `adb shell pm disable-user --user 0 com.samsung.android.networkdiagnostic`.
 - Vypnutí rozmazaného pozadí nemělo měřitelný vliv.
 - Známé omezení: asi 30 % snímků lišty oznámení se opozdí kvůli výpočtům samotného SystemUI. Při posouvání Nastavení jsou to 4 %.
+
+**Opraveno po vydání v6** (vyzkoušené na telefonu, v obrazech v release to zatím není):
+
+- Kompilační profily neseděly na upravený framework, takže je ART ignoroval a ze `services.jar` zkompiloval jen 190 KB. S opravenými kontrolními součty jsou to 4 MB. `patches/art/`, `build/build7.sh`
+- Procesor při dotyku a spuštění aplikace zrychlí. `patches/vendor/`
+- Dohromady, medián studeného startu proti v6: Telefon 1325 na 853 ms, Nastavení 880 na 708, Soubory 762 na 549, Galerie 559 na 437, Kontakty 687 na 532, Hodiny 179 na 114, Zprávy 741 na 705, Kamera 699 na 691.
+- USB po startu nefungovalo, protože vendor neznal režim `sec_charging`. Animace při startu padala, protože se spustila dřív, než byla připojená její knihovna. Obojí řeší `patches/vendor/`.
+- `ro.config.low_ram=false` nic měřitelného nepřineslo a ubralo 185 MB dostupné paměti, proto zůstává `true`.
+- Při přechodu z v6 bez formátování dat smaž v TWRP `/data/misc/apexdata/com.android.art/dalvik-cache`, jinak se dál používá starý kompilát frameworku.
+- Známé omezení: každý start trvá asi 2 minuty. Knox Guard 77 sekund čeká na bezpečnostní službu, kterou tenhle telefon nemá.

@@ -61,3 +61,13 @@ Potřebuješ počítač s [platform-tools](https://developer.android.com/tools/r
 **Telefon se pořád vrací do TWRP?** Zopakuj krok 7. Když to nepomůže, nahraj Odinem originální firmware.
 
 Co přesně bylo rozbité a proč, je v tabulce [v anglickém návodu](README.md#what-was-fixed-and-why). Zdrojové kódy kernelu a poděkování tamtéž.
+
+## Výkon
+
+Změřeno na telefonu, medián ze 3 studených startů:
+
+- Až budeš telefon chvíli používat, spusť `adb shell cmd package bg-dexopt-job` (asi 10 minut, na nabíječce). Zprávy, Galerie a Soubory pak startovaly o 11 až 14 % rychleji, ostatní aplikace stejně nebo o něco rychleji.
+- Nevynucuj plný překlad aplikací (`cmd package compile -m speed`). Většina pak startovala pomaleji, Nastavení až o 42 %. Vrátí to `cmd package compile --reset <balíček>`.
+- Diagnostika Samsungu `networkdiagnostic` zamrzá při každém spuštění, protože čeká na modemovou službu, kterou tenhle telefon nemá. Vypni ji: `adb shell pm disable-user --user 0 com.samsung.android.networkdiagnostic`.
+- Vypnutí rozmazaného pozadí nemělo měřitelný vliv.
+- Známé omezení: asi 30 % snímků lišty oznámení se opozdí kvůli výpočtům samotného SystemUI. Při posouvání Nastavení jsou to 4 %.

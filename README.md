@@ -60,6 +60,16 @@ You need: a Windows, Linux or macOS computer with [platform-tools](https://devel
 
 **Phone keeps returning to TWRP?** Run step 7 again. If that does not help, flash the stock firmware with Odin.
 
+## Performance
+
+Measured on the phone, median of 3 cold starts:
+
+- Once the phone has been used for a while, run `adb shell cmd package bg-dexopt-job` (about 10 minutes, on the charger). Compared with before, Messages, Gallery and My Files started 11 to 14 % faster, the other apps the same or slightly faster.
+- Do not force a full compile (`cmd package compile -m speed`) of apps. Most of them started slower afterwards, up to 42 % for Settings. `cmd package compile --reset <package>` undoes it.
+- Samsung's `networkdiagnostic` freezes at every start because it waits for a modem service this phone does not have. Turn it off: `adb shell pm disable-user --user 0 com.samsung.android.networkdiagnostic`.
+- Turning window blur off made no measurable difference.
+- Known limit: about 30 % of the notification shade's frames are late, because of SystemUI's own work on the CPU. Scrolling Settings: 4 %.
+
 ## What was fixed, and why
 
 | Part | Cause | Fix |

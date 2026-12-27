@@ -55,6 +55,11 @@ You need: a Windows, Linux or macOS computer with [platform-tools](https://devel
    ```
    Continue only if the last line is `DONE`. The script reads everything back: on the test phone one write silently lost 24 MB, and this caught it.
 8. `adb shell rm -r /data/a40` and `adb reboot`. The first start takes a few minutes.
+9. **Optional, once Android runs:** open photos, videos, music, contacts and mail in the Samsung apps without a chooser. `patches/defaults/` has the source.
+   ```
+   adb push defaults.jar /data/local/tmp/
+   adb shell CLASSPATH=/data/local/tmp/defaults.jar app_process / Defaults
+   ```
 
 **Root:** KernelSU is built into the kernel and its manager is preinstalled. ADB is on, and each computer has to be allowed on the phone.
 
@@ -70,14 +75,14 @@ Measured on the phone, median of 3 cold starts:
 - Turning window blur off made no measurable difference.
 - Known limit: 30 to 38 % of the notification shade's frames are late, because of SystemUI's own work on the CPU. Scrolling Settings: 3 %.
 
-**Fixed after release v6** (tested on the phone, not in the release images yet):
+**New in v7:**
 
 - The compile profiles did not match the patched framework, so ART ignored them and compiled only 190 KB of `services.jar`. With corrected checksums it is 4 MB. `patches/art/`, `build/build7.sh`
-- The CPU now speeds up on touch and app launch. `patches/vendor/`
-- Together, median cold start against v6: Phone 1325 to 853 ms, Settings 880 to 708, My Files 762 to 549, Gallery 559 to 437, Contacts 687 to 532, Clock 179 to 114, Messages 741 to 705, Camera 699 to 691.
+- The CPU speeds up on touch and app launch. `patches/vendor/`
+- Starting the phone takes 45 seconds instead of about 2 minutes. Knox Guard waited 3 x 25 s for a security service the A40 does not have. The limit is now 1 s, the lock itself is unchanged. `patches/knoxguard/`
+- Median cold start, v6 to v7: Phone 1325 to 804 ms, Settings 880 to 706, My Files 762 to 516, Gallery 559 to 418, Contacts 687 to 531, Clock 179 to 139, Messages 741 to 675, Camera 699 to 686.
 - `ro.config.low_ram=false` gave no measurable gain and left 185 MB less memory available, so it stays `true`.
-- When updating v6 without formatting data, delete `/data/misc/apexdata/com.android.art/dalvik-cache` in TWRP, or the old compiled framework stays in use.
-- Known limit: every start takes about 2 minutes. Knox Guard waits 77 seconds for a security service this phone does not have.
+- **Updating from v6 without formatting data:** delete `/data/misc/apexdata/com.android.art/dalvik-cache` in TWRP before the reboot, or the old compiled framework stays in use.
 
 ## What was fixed, and why
 

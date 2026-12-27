@@ -72,12 +72,17 @@ Změřeno na telefonu, medián ze 3 studených startů:
 - Vypnutí rozmazaného pozadí nemělo měřitelný vliv.
 - Známé omezení: asi 30 % snímků lišty oznámení se opozdí kvůli výpočtům samotného SystemUI. Při posouvání Nastavení jsou to 4 %.
 
-**Opraveno po vydání v6** (vyzkoušené na telefonu, v obrazech v release to zatím není):
+**Novinky ve v7:**
 
 - Kompilační profily neseděly na upravený framework, takže je ART ignoroval a ze `services.jar` zkompiloval jen 190 KB. S opravenými kontrolními součty jsou to 4 MB. `patches/art/`, `build/build7.sh`
 - Procesor při dotyku a spuštění aplikace zrychlí. `patches/vendor/`
-- Dohromady, medián studeného startu proti v6: Telefon 1325 na 853 ms, Nastavení 880 na 708, Soubory 762 na 549, Galerie 559 na 437, Kontakty 687 na 532, Hodiny 179 na 114, Zprávy 741 na 705, Kamera 699 na 691.
-- USB po startu nefungovalo, protože vendor neznal režim `sec_charging`. Animace při startu padala, protože se spustila dřív, než byla připojená její knihovna. Obojí řeší `patches/vendor/`.
+- Telefon startuje 45 sekund místo asi 2 minut. Knox Guard čekal 3 x 25 s na bezpečnostní službu, kterou A40 nemá. Limit je teď 1 s, samotný zámek se nemění. `patches/knoxguard/`
+- USB po startu funguje samo a startovací obrazovka už nepadá. `patches/vendor/`
+- Medián studeného startu, v6 a v7: Telefon 1325 a 804 ms, Nastavení 880 a 706, Soubory 762 a 516, Galerie 559 a 418, Kontakty 687 a 531, Hodiny 179 a 139, Zprávy 741 a 675, Kamera 699 a 686.
 - `ro.config.low_ram=false` nic měřitelného nepřineslo a ubralo 185 MB dostupné paměti, proto zůstává `true`.
-- Při přechodu z v6 bez formátování dat smaž v TWRP `/data/misc/apexdata/com.android.art/dalvik-cache`, jinak se dál používá starý kompilát frameworku.
-- Známé omezení: každý start trvá asi 2 minuty. Knox Guard 77 sekund čeká na bezpečnostní službu, kterou tenhle telefon nemá.
+- **Přechod z v6 bez formátování dat:** před restartem smaž v TWRP `/data/misc/apexdata/com.android.art/dalvik-cache`, jinak se dál používá starý kompilát frameworku.
+- **Volitelně po instalaci:** fotky, videa, hudba, kontakty a e-mail se otevřou v Samsung aplikacích bez výběru:
+  ```
+  adb push defaults.jar /data/local/tmp/
+  adb shell CLASSPATH=/data/local/tmp/defaults.jar app_process / Defaults
+  ```

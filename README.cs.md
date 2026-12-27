@@ -1,8 +1,22 @@
-# One UI 9 (Android 17) pro Galaxy A40 (SM-A405FN)
+# One UI 9 (Android 17) pro Samsung Galaxy A40 (SM-A405FN)
 
-[English](README.md)
+[![Latest release](https://img.shields.io/github/v/release/kubaam/a40-oneui9-port?label=download)](https://github.com/kubaam/a40-oneui9-port/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/kubaam/a40-oneui9-port/total)](https://github.com/kubaam/a40-oneui9-port/releases)
+[![Stars](https://img.shields.io/github/stars/kubaam/a40-oneui9-port)](https://github.com/kubaam/a40-oneui9-port/stargazers)
+![Android 17](https://img.shields.io/badge/Android-17-3DDC84?logo=android&logoColor=white)
+![One UI 9](https://img.shields.io/badge/One%20UI-9.0-1428A0?logo=samsung&logoColor=white)
 
-Neoficiální port. Systém: One UI 9 ze S26 FE přes [port pro Galaxy A50](https://github.com/shumway66/a50-oneui9-port). Kernel a ovladače: [LineageOS 24 pro A40](https://github.com/Exynos7885-aosp/ota/releases). Hotové obrazy už mají všechny opravy v sobě, složka `patches/` ukazuje, jak vznikly.
+[English](README.md) · **Česky**
+
+**Samsung u Galaxy A40 skončil na Androidu 11. S touhle romkou na něm běží One UI 9 s Androidem 17**, včetně TWRP, rootu přes KernelSU a aplikací Googlu.
+
+![One UI 9 s Androidem 17 na Galaxy A40: plocha, aplikace, informace o softwaru a Nastavení](docs/screenshots.png)
+
+**[Stáhnout](https://github.com/kubaam/a40-oneui9-port/releases/latest)**
+
+Pokud ti to oživilo starou A40, dej repu ⭐, ať ho najdou i další majitelé.
+
+Neoficiální port, Samsung s ním nemá nic společného. Systém: One UI 9 ze S26 FE přes [port pro Galaxy A50](https://github.com/shumway66/a50-oneui9-port). Kernel a ovladače: [LineageOS 24 pro A40](https://github.com/Exynos7885-aosp/ota/releases). Hotové obrazy už mají všechny opravy v sobě, složka `patches/` ukazuje, jak vznikly.
 
 ## Nejdřív si přečti
 

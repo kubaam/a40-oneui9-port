@@ -1,8 +1,28 @@
-# One UI 9 (Android 17) for the Galaxy A40 (SM-A405FN)
+# One UI 9 (Android 17) custom ROM for the Samsung Galaxy A40 (SM-A405FN)
 
-[Česky](README.cs.md)
+[![Latest release](https://img.shields.io/github/v/release/kubaam/a40-oneui9-port?label=download)](https://github.com/kubaam/a40-oneui9-port/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/kubaam/a40-oneui9-port/total)](https://github.com/kubaam/a40-oneui9-port/releases)
+[![Stars](https://img.shields.io/github/stars/kubaam/a40-oneui9-port)](https://github.com/kubaam/a40-oneui9-port/stargazers)
+![Android 17](https://img.shields.io/badge/Android-17-3DDC84?logo=android&logoColor=white)
+![One UI 9](https://img.shields.io/badge/One%20UI-9.0-1428A0?logo=samsung&logoColor=white)
 
-Unofficial port. System: One UI 9 from the S26 FE by way of the [Galaxy A50 port](https://github.com/shumway66/a50-oneui9-port). Kernel and vendor: [LineageOS 24 for the A40](https://github.com/Exynos7885-aosp/ota/releases). Everything below is already patched in the released images; the `patches/` folder shows how.
+**English** · [Česky](README.cs.md)
+
+**Samsung stopped the Galaxy A40 at Android 11. This port runs One UI 9 on Android 17 on it**, with TWRP, KernelSU root and the Google apps.
+
+![One UI 9 with Android 17 on the Galaxy A40: home screen, apps, software information and Settings](docs/screenshots.png)
+
+- **Current Samsung software:** One UI 9.0 with the Samsung Camera, Gallery, Phone, Messages and Internet as defaults
+- **Working hardware:** rear, front and ultrawide camera, 1080p video and Wi-Fi. NFC and Bluetooth turn on. [Full list, including what is untested](#what-works)
+- **Fast enough for daily apps:** 45-second start, Settings open in 0.7 s, Phone in 0.8 s. [Measurements](#performance)
+- **Safe installer:** checks every file and reads each partition back
+- **Everything documented:** every fix with its cause, in `patches/`
+
+**[Download](https://github.com/kubaam/a40-oneui9-port/releases/latest)** · **[Install guide](#install)** · **[Questions](#questions)**
+
+If this gave your A40 a second life, a ⭐ helps other owners find it.
+
+Unofficial port, not made or endorsed by Samsung. System: One UI 9 from the S26 FE by way of the [Galaxy A50 port](https://github.com/shumway66/a50-oneui9-port). Kernel and vendor: [LineageOS 24 for the A40](https://github.com/Exynos7885-aosp/ota/releases). Everything below is already patched in the released images; the `patches/` folder shows how.
 
 ## Read this first
 
@@ -99,6 +119,22 @@ Measured on the phone, median of 3 cold starts:
 | Boot animation | It started before its library was mounted and crashed | `patches/vendor/` |
 
 `build/` and `tools/` hold the scripts as they were used, with paths from `$WORK` and `$OUT`. They document the work and are not a one-click build.
+
+## Questions
+
+**Can the Galaxy A40 get Android 17 or One UI 9?** Not from Samsung. This unofficial ROM is a way to run both on the SM-A405FN.
+
+**Does it work on the SM-A405FM, SM-A405S or the Galaxy A50?** Only the SM-A405FN was tested, and the installer only checks for "a40". Do not flash it on another model. For the A50 use [the A50 port](https://github.com/shumway66/a50-oneui9-port).
+
+**Is it rooted?** KernelSU is built into the kernel. You decide in its manager which apps get root.
+
+**Do banking apps, Google Wallet or Samsung Pay work?** Samsung Pay does not, because Knox is tripped. Play Integrity and banking apps are untested, expect some to refuse.
+
+**Do calls and mobile data work?** Not tested, there was no SIM in the test phone. If you try it, please [open an issue](https://github.com/kubaam/a40-oneui9-port/issues) with the result.
+
+**How do I go back to stock?** Flash the official A405FN firmware with Odin. Knox stays tripped.
+
+**How can I help?** Test the untested rows in [What works](#what-works) and report them, good or bad.
 
 ## Kernel source (GPL-2.0)
 
